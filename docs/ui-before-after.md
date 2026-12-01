@@ -6,7 +6,7 @@ before and after, in dark and light — so the comparison is like for like.
 **How these were captured.** Both sides were driven through headless Chrome at
 an identical **1600×1000** viewport at 2× scale, analysing the **same document**
 (`tests/e2e/samples/sample_report.pdf`). "Before" is commit
-[`f2efea5`](https://github.com/aakrisht-26/docagent/commit/f2efea5), the state of
+[`f2efea5`](https://github.com/aakrisht-26/docagent/commit/f2efea5) (now `10ec097`), the state of
 `main` before this pass; "after" is the tip of the branch. Both ran against the
 same history database and the same `.env`, so nothing differs except the code.
 

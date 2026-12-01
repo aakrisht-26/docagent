@@ -1,6 +1,6 @@
 # Session Log — overnight-hardening
 
-Branch: `overnight-hardening` · Baseline tag: `working-baseline` (`c842d84`)
+Branch: `overnight-hardening` · Baseline tag: `working-baseline` (`c842d84`, now `ea9a410`)
 
 > **End-of-session report lives at the top of this file.** It is filled in when
 > the queue completes; until then the per-task log below is the source of truth.
@@ -13,25 +13,25 @@ Branch: `overnight-hardening` · Baseline tag: `working-baseline` (`c842d84`)
 
 | Commit | Task | One line |
 |---|---|---|
-| `0b3f7a1` | 1 | e2e harness + fixtures moved into `tests/e2e/`; fresh-clone reproduction proven |
-| `a2d9a3f` | 2 | `.env.example`, committed theme config, README fresh-clone steps |
-| `6392a6e` | 3 | Scanned-PDF fixture and 6th e2e stage; OCR tier exercised for the first time |
-| `590f26a` | 4 | Placeholder keys filtered at resolution; false claim in CODEBASE_GUIDE corrected |
-| `9d6cff0` | 5 | `.env` parser agrees with dotenv; quote-stripping, spaced `=`, UTF-8 BOM |
-| `275b44e` | 6 | Stage numbering, cumulative timing, skip visibility, per-run breakdown |
-| `e0bf3ae` | 7 | UI logs full tracebacks, surfaces error type, `DOCAGENT_DEBUG` re-raises |
-| `769dad6` | 8 | `DEPENDENCIES.md` (documentation only, no pip run) |
-| `d3f6c2e` | 9 | Non-functional `docagent` console script dropped |
-| `d69a55b` | 10 | Upload limit 200 MB → 50 MB, rejected before upload, drift check |
-| `1d3031d` | 11 | Paddle import skipped when GPU unusable — 2125 ms → 0 ms |
-| `615550c` | 11a | Three OpenCV installs collapsed onto pinned headless; OCR byte-identical |
-| `c7b29b5` | 12 | Shared retry/backoff/401-aware rotation; audio routed through it |
-| `c0d9f5d` | 13 | Per-run token usage (cost estimate later disabled for free tier) |
-| `21c0c4f` | 13b | Rate-limit headroom logging and window-aware 429 parking |
-| `d988a7c` | 13c | TPD headroom derived from refusals; Groq limits documented |
-| `c01d83f` | 14 | Position-based progress with per-stage timings |
-| `e8d2feb` | 15 | Document content persisted; history reload repaired; connection leak fixed |
-| `43a0e75` | 16 | `.DS_Store` + stale 3.13 bytecode cleanup (local only — nothing was tracked) |
+| `0b3f7a1` (now `cff887b`) | 1 | e2e harness + fixtures moved into `tests/e2e/`; fresh-clone reproduction proven |
+| `a2d9a3f` (now `f20ae29`) | 2 | `.env.example`, committed theme config, README fresh-clone steps |
+| `6392a6e` (now `eb18d4e`) | 3 | Scanned-PDF fixture and 6th e2e stage; OCR tier exercised for the first time |
+| `590f26a` (now `a5b892c`) | 4 | Placeholder keys filtered at resolution; false claim in CODEBASE_GUIDE corrected |
+| `9d6cff0` (now `6d9a2dc`) | 5 | `.env` parser agrees with dotenv; quote-stripping, spaced `=`, UTF-8 BOM |
+| `275b44e` (now `9af2137`) | 6 | Stage numbering, cumulative timing, skip visibility, per-run breakdown |
+| `e0bf3ae` (now `a722312`) | 7 | UI logs full tracebacks, surfaces error type, `DOCAGENT_DEBUG` re-raises |
+| `769dad6` (now `dc8204f`) | 8 | `DEPENDENCIES.md` (documentation only, no pip run) |
+| `d3f6c2e` (now `f710550`) | 9 | Non-functional `docagent` console script dropped |
+| `d69a55b` (now `ed06d44`) | 10 | Upload limit 200 MB → 50 MB, rejected before upload, drift check |
+| `1d3031d` (now `6006bd7`) | 11 | Paddle import skipped when GPU unusable — 2125 ms → 0 ms |
+| `615550c` (now `b96b18f`) | 11a | Three OpenCV installs collapsed onto pinned headless; OCR byte-identical |
+| `c7b29b5` (now `76e2238`) | 12 | Shared retry/backoff/401-aware rotation; audio routed through it |
+| `c0d9f5d` (now `978cc20`) | 13 | Per-run token usage (cost estimate later disabled for free tier) |
+| `21c0c4f` (now `edf0811`) | 13b | Rate-limit headroom logging and window-aware 429 parking |
+| `d988a7c` (now `67b093c`) | 13c | TPD headroom derived from refusals; Groq limits documented |
+| `c01d83f` (now `f8e4800`) | 14 | Position-based progress with per-stage timings |
+| `e8d2feb` (now `08a8052`) | 15 | Document content persisted; history reload repaired; connection leak fixed |
+| `43a0e75` (now `dfb89fc`) | 16 | `.DS_Store` + stale 3.13 bytecode cleanup (local only — nothing was tracked) |
 
 ### 2. Attempted and abandoned
 
@@ -129,7 +129,7 @@ Notes:
   into `%LOCALAPPDATA%\Microsoft\WinGet\Links`.
 
 Baseline confirmed before branching: all 5 e2e stages pass, tag `working-baseline`
-created at `c842d84` and pushed.
+created at `c842d84` (now `ea9a410`) and pushed.
 
 ---
 

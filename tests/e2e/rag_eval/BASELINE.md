@@ -1,7 +1,7 @@
 # RAG retrieval baseline — keyword overlap
 
 Measured **before** any retrieval changes, on `rag-retrieval` branched from
-`main` at `66465b5`. Reproduce with:
+`main` at `66465b5` (now `7fb36c8`). Reproduce with:
 
 ```bash
 python tests/e2e/rag_eval/run_eval.py

@@ -131,7 +131,7 @@ html, body, [class*="css"] {
    The grey-on-white landing page that was reported was TEXT colour. The
    deployment runs 1.63.0, which does not render `.main`, so the
    `.main .block-container` colour rules matched nothing there: with the
-   stylesheet as it was before e29676b, the landing explainer measured
+   stylesheet as it was before e29676b (now 3cd55b9), the landing explainer measured
    1.10:1 on 1.63.0 and 17.85:1 on 1.37.1. */
 html, body {
   background: var(--bg-base) !important;
