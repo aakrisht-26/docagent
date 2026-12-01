@@ -556,7 +556,7 @@ STEP_LABELS = {
 # extraction only runs for questionnaires, structure recognition only for
 # table-heavy domains), so counting callbacks and dividing by a fixed total made
 # the bar advance at the wrong rate and pair a percentage with the wrong label.
-# These are the canonical stage numbers from CLAUDE.md, out of 6.
+# These are the canonical stage numbers from SPEC.md, out of 6.
 STAGE_POSITIONS = {
     "parse":                 1.0,
     "clean":                 2.0,

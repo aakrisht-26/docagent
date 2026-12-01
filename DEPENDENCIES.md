@@ -988,7 +988,7 @@ pytest tests/ -q
 
 Expect 8 `PASS` rows with exit code 0, and 379 passing unit tests. The
 eighth stage is `empty`, which asserts that a document with no content
-produces no classification verdict (see CLAUDE.md).
+produces no classification verdict (see SPEC.md).
 
 Retrieval quality is scored separately, with no API calls:
 

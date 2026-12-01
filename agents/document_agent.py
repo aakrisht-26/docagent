@@ -39,7 +39,7 @@ class DocumentAgent(BaseAgent):
     name = "document_agent"
     description = "Orchestrates the full document analysis pipeline."
 
-    # Canonical stage numbers from the frozen pipeline (see CLAUDE.md).
+    # Canonical stage numbers from the frozen pipeline (see SPEC.md).
     # Used only for logging; changing these does not change execution order.
     stage_numbers = {
         "parse":                 "1",
@@ -182,7 +182,7 @@ class DocumentAgent(BaseAgent):
         if not parse_out.success:
             # Carry the reader's reason through, as run_youtube() does. "Parsing
             # failed" was the whole of the error box for a .xls upload while the
-            # reader knew exactly what was wrong. Additive only: the CLAUDE.md
+            # reader knew exactly what was wrong. Additive only: the SPEC.md
             # carve-out for failure-message text.
             detail = parse_out.error or "no further detail"
             return self._error_result(file_path, f"Parsing failed: {detail}")

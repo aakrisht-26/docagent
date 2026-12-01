@@ -78,7 +78,7 @@ Every library in this project was chosen for a specific reason. This section doc
 
 ### LLM Provider — Groq Cloud
 
-> **Superseded model.** What follows about Llama 3.3 70B records the original choice. Groq retired `llama-3.3-70b-versatile` on 17 June 2026, and the default is now **`openai/gpt-oss-120b`**, a reasoning model: `max_tokens` covers its reasoning as well as its reply, and it is roughly 4x slower per call than the 70b (a typical summary takes 12-18s against ~2s). The speed figures below are the 70b's. The budgets that apply now are in CLAUDE.md, "Token budgets and reasoning models".
+> **Superseded model.** What follows about Llama 3.3 70B records the original choice. Groq retired `llama-3.3-70b-versatile` on 17 June 2026, and the default is now **`openai/gpt-oss-120b`**, a reasoning model: `max_tokens` covers its reasoning as well as its reply, and it is roughly 4x slower per call than the 70b (a typical summary takes 12-18s against ~2s). The speed figures below are the 70b's. The budgets that apply now are in SPEC.md, "Token budgets and reasoning models".
 
 **Why Groq instead of OpenAI or Anthropic directly?**
 
@@ -479,7 +479,7 @@ if "structured_extraction" in plan and self._struct_ext is not None:
     warnings.extend(se_out.warnings)
 ```
 
-The domain selects a field schema. Two checks then run on what the LLM returned: patient identifiers are withheld from every field when the schema withholds them, and a value carrying a figure absent from the document is dropped. Each says what it removed in a warning that reaches `PipelineResult.warnings`. CLAUDE.md, "Structured extraction", has the measurements behind both.
+The domain selects a field schema. Two checks then run on what the LLM returned: patient identifiers are withheld from every field when the schema withholds them, and a value carrying a figure absent from the document is dropped. Each says what it removed in a warning that reaches `PipelineResult.warnings`. SPEC.md, "Structured extraction", has the measurements behind both.
 
 ### Step 6: Assemble
 
@@ -808,7 +808,7 @@ Excerpt:
 {text[:3000]}"""
 ```
 
-The reply gives a type, a confidence and a domain. It is turned into p(questionnaire) and blended, `0.7 * p + 0.3 * heuristic`, unless the heuristic alone is at least 0.85, in which case the heuristic stands and the LLM supplies only the domain. With a silent heuristic the blend cannot exceed 0.70; that ceiling is intended, and CLAUDE.md explains why. The call has a 512-token budget because the model reasons before it answers.
+The reply gives a type, a confidence and a domain. It is turned into p(questionnaire) and blended, `0.7 * p + 0.3 * heuristic`, unless the heuristic alone is at least 0.85, in which case the heuristic stands and the LLM supplies only the domain. With a silent heuristic the blend cannot exceed 0.70; that ceiling is intended, and SPEC.md explains why. The call has a 512-token budget because the model reasons before it answers.
 
 **The LLM is used on every document when a key is configured**, because it is the only source of the domain, which gates structure recognition and selects the extraction schema. Without a key the domain stays `General` and the heuristic decides the type alone.
 
@@ -1786,7 +1786,7 @@ Without `reset()`, skills registered by one test contaminate the next test's reg
 4. Add to `st.file_uploader(type=[...])` in `ui/app.py`
 5. Instantiate it in `DocumentAgent.__init__` and add it to the reader selection in `DocumentAgent.run()`, an inline conditional on `file_type`
 
-That is the blast radius: the new skill, plus changes in `agents/document_agent.py`, `utils/file_handler.py` and `ui/app.py`. Read CLAUDE.md's frozen-pipeline rules before touching `document_agent.py`.
+That is the blast radius: the new skill, plus changes in `agents/document_agent.py`, `utils/file_handler.py` and `ui/app.py`. Read SPEC.md's frozen-pipeline rules before touching `document_agent.py`.
 
 ### Add a New Processing Step
 
@@ -1795,7 +1795,7 @@ That is the blast radius: the new skill, plus changes in `agents/document_agent.
 3. Add the call in `DocumentAgent._run_core_pipeline()` at the appropriate point
 4. If the result should be surfaced to users: add a field to `PipelineResult` in `core/pipeline_result.py`
 
-If the step should be planner-gated (only run for certain document types/domains), add its skill name, under its condition, to the list `PipelinePlanner.plan()` builds in `agents/planner.py`, and have the agent run it only when that name is in the plan. Adding a step changes the frozen pipeline, which needs an explicit instruction (CLAUDE.md).
+If the step should be planner-gated (only run for certain document types/domains), add its skill name, under its condition, to the list `PipelinePlanner.plan()` builds in `agents/planner.py`, and have the agent run it only when that name is in the plan. Adding a step changes the frozen pipeline, which needs an explicit instruction (SPEC.md).
 
 ### Add a New LLM-Powered Feature
 
@@ -1827,7 +1827,7 @@ class MyLLMSkill(BaseSkill):
 
 Critical: always implement a non-LLM fallback. `llm.chat()` returns `None` when all API keys are rate-limited or unavailable. Skills that return `SkillOutput(success=False, ...)` on LLM unavailability degrade gracefully; skills that crash when `response is None` break the pipeline.
 
-Size `max_tokens` for the reasoning as well as the reply: `openai/gpt-oss-120b` spends part of the budget thinking, and a budget sized to the answer comes back with empty content. CLAUDE.md, "Token budgets and reasoning models", has the measured figures.
+Size `max_tokens` for the reasoning as well as the reply: `openai/gpt-oss-120b` spends part of the budget thinking, and a budget sized to the answer comes back with empty content. SPEC.md, "Token budgets and reasoning models", has the measured figures.
 
 ### Extend the UI with a New Tab
 

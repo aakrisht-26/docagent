@@ -494,7 +494,7 @@ So "add `ui` to packages" was never the fix, which is what made this a real
 decision rather than a typo.
 
 Removed `entry_points` from `setup.py` and the "enables `docagent` CLI entry
-point" claim from `README.md` and `CLAUDE.md`, replacing each with the accurate
+point" claim from `README.md` and `SPEC.md`, replacing each with the accurate
 statement that `pip install -e .` installs the library packages and the app is
 started with `streamlit run ui/app.py`. `setup.py`'s docstring records why the
 entry point was removed, so it does not get re-added.
