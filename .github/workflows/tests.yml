@@ -1,0 +1,38 @@
+# Runs the unit tests (tests/test_*.py) on every push to main and on every
+# pull request. The e2e harness and the evals under tests/e2e/ are run by hand
+# and are not collected by pytest.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit-tests:
+    name: Unit tests (Python 3.12)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # The same two packages Streamlit Community Cloud installs from
+      # packages.txt.
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg tesseract-ocr
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run the unit tests
+        run: pytest tests/ -q
