@@ -37,7 +37,7 @@ setup(
     long_description=long_description,
     long_description_content_type="text/markdown",
     packages=find_packages(exclude=["tests*", "ui*"]),
-    python_requires=">=3.10",
+    python_requires=">=3.11,<3.13",
     install_requires=install_requires,
     classifiers=[
         "Development Status :: 4 - Beta",

@@ -6,7 +6,7 @@ DocAgent is a high-performance, modular AI agent for intelligent document unders
 runs on Streamlit Community Cloud and may take a minute to wake.
 
 ![Powered By Groq](https://img.shields.io/badge/Powered%20By-Groq%20Cloud-f59e0b)
-![Python 3.10+](https://img.shields.io/badge/Python-3.10+-06B6D4)
+![Python 3.11 or 3.12](https://img.shields.io/badge/Python-3.11%20or%203.12-06B6D4)
 ![License](https://img.shields.io/badge/License-MIT-green)
 
 ![DocAgent analysing a document](docs/screenshots/after-dark-04-results-summary.png)
@@ -51,7 +51,10 @@ and it is the one that breaks audio and YouTube.
 
 ### 1. Clone and install Python dependencies
 
-Requires **Python 3.10+**.
+Requires **Python 3.11 or 3.12**; 3.12 is recommended, since the hosted app and
+the evals run on it. The pinned `numpy==1.26.4` publishes no wheel for 3.13 or
+newer, and the tests import `tomllib`, which arrived in 3.11.
+[DEPLOYMENT.md](DEPLOYMENT.md#why-312-and-not-something-newer) explains the pins.
 
 ```bash
 git clone https://github.com/aakrisht-26/docagent.git
