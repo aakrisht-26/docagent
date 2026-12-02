@@ -361,7 +361,7 @@ two are not, and **the one that will actually stop this pipeline is invisible**.
 | **RPM** | requests per minute | — | no |
 | **RPD** | requests per **day** | 1,000 | yes — `x-ratelimit-*-requests` |
 | **TPM** | tokens per **minute** | 8,000 on `openai/gpt-oss-120b` | yes — `x-ratelimit-*-tokens` |
-| **TPD** | tokens per **day** | **100,000** | **no** |
+| **TPD** | tokens per **day** | **100,000** (measured on `llama-3.3-70b-versatile`; check the Groq console for the current model) | **no** |
 
 **The header names are asymmetric. Do not assume they pair up:**
 
@@ -374,10 +374,11 @@ They look symmetric and describe different windows. The `reset` fields follow
 their own metric, so `reset-requests` may read `1h12m` while `reset-tokens`
 reads `3.6s` on the same response.
 
-**TPD is the binding constraint for this pipeline.** A single document run costs
-roughly 2,000–3,000 tokens across classification, summarisation and structured
-extraction, so **100,000 tokens/day is on the order of 30–50 documents**. Whisper
-transcription is billed per second of audio and does not draw on TPD.
+**TPD was the binding constraint for this pipeline on the previous default
+model**, `llama-3.3-70b-versatile`, where a single document run cost roughly
+2,000–3,000 tokens across classification, summarisation and structured
+extraction. Whisper transcription is billed per second of audio and does not
+draw on TPD.
 
 The trap: TPD appears in no header, so a key can report healthy headroom
 (`requests/day 988/1000`, `tokens/min 11453/12000`, recorded on the previous
