@@ -42,8 +42,11 @@ with open("requirements.txt", encoding="utf-8") as f:
 setup(
     name="docagent",
     version="1.0.0",
-    author="DocAgent Team",
-    description="Offline AI document understanding via modular agents and skills",
+    author="Aakrisht Yadav",
+    description=(
+        "Document analysis with Groq-hosted models: summaries, key fields and "
+        "chat with citations over PDFs, spreadsheets, audio and YouTube videos"
+    ),
     long_description=long_description,
     long_description_content_type="text/markdown",
     packages=find_packages(exclude=["tests*", "ui*"]),
