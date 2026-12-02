@@ -289,6 +289,8 @@ class TestTheUserIsTold(unittest.TestCase):
         registry = SkillRegistry()
         registry.discover()
         skill = registry.instantiate("summarization", config={})
+        # A client with stub keys, so the test does not depend on a real key in the environment.
+        skill._llm = LLMClient(model="openai/gpt-oss-120b", api_keys=list(KEYS))
         skill._llm.chat = lambda **kw: None
         skill._llm._last_failure = LLMClient.FAILURE_RATE_LIMIT
 
