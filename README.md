@@ -32,7 +32,7 @@ More, including before-and-after comparisons of every surface in both themes:
 - **Hybrid Document Classification** — Combines 19 weighted regex signals with an LLM call to classify documents as questionnaire/form or normal document, with confidence score and domain label.
 - **Structured Extraction** — Fills a domain schema (Financial, Legal, Healthcare, Research) shown as a "Key fields" table, then drops any figure the document does not contain and withholds patient identifiers. Measured limits are [below](#structured-extraction-can-invent-a-figure-and-that-is-a-real-limitation).
 - **Multi-Key API Resilience** — Round-robin rotation across multiple Groq API keys with automatic rate-limit (HTTP 429) recovery and retry logic.
-- **Advanced Adaptive OCR** — OpenCV-driven pipeline using Gaussian equalisation and adaptive thresholding to extract text from scanned or photographed PDFs with poor lighting.
+- **Adaptive OCR**: OpenCV preprocessing (Gaussian blur, adaptive thresholding, deskewing) before Tesseract, for scanned or photographed PDFs with poor lighting.
 - **High-Fidelity Table Extraction** — PaddleOCR PP-Structure V3 for domain-targeted (Technical, Financial, Research, Scientific) document table extraction as structured HTML, preventing garbled text from complex layouts. It needs a CUDA GPU and is skipped without one, which includes the hosted deployment.
 - **Multi-Turn Document Chat** — Semantic Q&A over overlapping ~100-word passages, retrieved by embedding similarity (`all-MiniLM-L6-v2`, local, no API) with numpy cosine scoring — no vector database. Citations still resolve to the original page or sheet. Falls back to keyword overlap when the model is unavailable. Measured **33/33 retrieved, 32/33 with the required sources leading the ranking** on the eval set ([details](docs/retrieval-sub-chunking.md)).
 - **Natural Language Document Editing** — Describe edits in plain English; the LLM rewrites the document or applies structured JSON operations to Excel sheets.
@@ -73,8 +73,10 @@ cp .env.example .env
 On Windows use `copy .env.example .env` (cmd) or `Copy-Item .env.example .env`
 (PowerShell). Open `.env` and replace the placeholder keys with real ones.
 
-`.env.example` documents every supported variable. Only the API key is required;
-everything else has a working default in `configs/default.yaml`.
+`.env.example` documents the common variables, and the
+[environment variable reference](#environment-variable-reference) lists all of
+them with their defaults. Only the API key is required; every other variable has
+a working default.
 
 > **Multiple keys must be quoted if split across lines.** DocAgent rotates
 > round-robin across keys and fails over on rate limits (429) and invalid keys
@@ -408,8 +410,9 @@ currently accepting requests.
 
 ### Environment variable reference
 
-All settings can be overridden by environment variable; see `.env.example` for
-the full annotated list.
+This table lists every setting the app reads from the environment. A variable
+takes precedence over the same setting in `configs/default.yaml`, except API
+keys, which are combined from both. `.env.example` annotates the common ones.
 
 | Variable | Purpose | Default |
 |---|---|---|
@@ -422,6 +425,11 @@ the full annotated list.
 | `DOCAGENT_GROQ_URL` | OpenAI-compatible endpoint | https://api.groq.com/openai/v1 |
 | `DOCAGENT_GROQ_MODEL` | LLM model name | openai/gpt-oss-120b |
 | `DOCAGENT_GROQ_TIMEOUT` | Per-request timeout in seconds | 180 |
+| `DOCAGENT_HOSTED` | Set true or false to force the hosted limits (history per browser session, 10 MB uploads, 25 OCR pages) on or off | detected: on when the app runs from Community Cloud's `/mount/src` checkout |
+| `DOCAGENT_EXTRACTION_VERIFY` | Set false to keep extracted figures that the document does not contain | true |
+| `DOCAGENT_EXTRACT_GENERAL` | Set true to run structured extraction on documents whose domain resolves to the General schema | false |
+| `DOCAGENT_PASSAGE_WORDS` | Words per retrieval passage | 100 |
+| `DOCAGENT_PASSAGE_OVERLAP` | Words shared by neighbouring passages | 20 |
 
 ---
 
@@ -524,7 +532,7 @@ DocAgent is built on a strict **Agent-Skill separation**:
 ### Directory Structure
 
 ```
-doc-agent/
+docagent/
 ├── agents/
 │   ├── base_agent.py          # Abstract BaseAgent interface
 │   ├── document_agent.py      # Main orchestrator + run_youtube()
@@ -623,7 +631,7 @@ class MySkill(BaseSkill):
 | LLM / Chat | Groq Cloud (openai/gpt-oss-120b) |
 | Transcription | Groq Whisper (whisper-large-v3) |
 | YouTube Download | yt-dlp |
-| Audio Conversion | pydub + ffmpeg |
+| Audio Conversion | ffmpeg (system binary, or the one bundled in imageio-ffmpeg), run by yt-dlp |
 | PDF Parsing | pdfplumber, PyMuPDF |
 | Table Extraction | PaddleOCR PP-Structure V3 |
 | OCR | Tesseract + OpenCV + numpy |
