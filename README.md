@@ -34,21 +34,21 @@ More, including before-and-after comparisons of every surface in both themes:
 ## Key Features
 
 - **Multi-Format Input**: Processes PDF, Excel (.xlsx and legacy .xls), CSV, audio files (MP3, WAV, M4A, FLAC, OGG, WebM), and YouTube video URLs in one pipeline.
-- **Audio & YouTube Transcription** — Downloads audio from any YouTube link via yt-dlp, transcribes it using Groq's Whisper-large-v3 API, then runs the full analysis pipeline on the transcript.
+- **Audio & YouTube Transcription**: Downloads audio from any YouTube link via yt-dlp, transcribes it using Groq's Whisper-large-v3 API, then runs the full analysis pipeline on the transcript.
 - **Domain-Aware Summarisation**: Automatically detects the document domain (Technical, Financial, Legal, Educational) and adopts a specialist analyst persona for summaries with inline page citations.
-- **Audience-Tuned Output** — Produces summaries at four tones (Expert, Professional, General, Student) and four lengths (Concise → Exhaustive), all configurable from the UI.
-- **Hybrid Document Classification** — Combines 19 weighted regex signals with an LLM call to classify documents as questionnaire/form or normal document, with confidence score and domain label.
-- **Structured Extraction** — Fills a domain schema (Financial, Legal, Healthcare, Research) shown as a "Key fields" table, then drops any figure the document does not contain and withholds patient identifiers. Measured limits are [below](#structured-extraction-can-invent-a-figure-and-that-is-a-real-limitation).
-- **Multi-Key API Resilience** — Round-robin rotation across multiple Groq API keys with automatic rate-limit (HTTP 429) recovery and retry logic.
+- **Audience-Tuned Output**: Produces summaries at four tones (Expert, Professional, General, Student) and four lengths (Concise → Exhaustive), all configurable from the UI.
+- **Hybrid Document Classification**: Combines 19 weighted regex signals with an LLM call to classify documents as questionnaire/form or normal document, with confidence score and domain label.
+- **Structured Extraction**: Fills a domain schema (Financial, Legal, Healthcare, Research) shown as a "Key fields" table, then drops any figure the document does not contain and withholds patient identifiers. Measured limits are [below](#structured-extraction-can-invent-a-figure-and-that-is-a-real-limitation).
+- **Multi-Key API Resilience**: Round-robin rotation across multiple Groq API keys with automatic rate-limit (HTTP 429) recovery and retry logic.
 - **Adaptive OCR**: OpenCV preprocessing (Gaussian blur, adaptive thresholding, deskewing) before Tesseract, for scanned or photographed PDFs with poor lighting.
 - **Table Extraction**: PaddleOCR PP-Structure V3 for domain-targeted (Technical, Financial, Research, Scientific) document table extraction as structured HTML, preventing garbled text from complex layouts. It needs a CUDA GPU and is skipped without one, which includes the hosted deployment.
-- **Multi-Turn Document Chat** — Semantic Q&A over overlapping ~100-word passages, retrieved by embedding similarity (`all-MiniLM-L6-v2`, local, no API) with numpy cosine scoring — no vector database. Citations still resolve to the original page or sheet. Falls back to keyword overlap when the model is unavailable. Measured **33/33 retrieved, 32/33 with the required sources leading the ranking** on the eval set ([details](docs/retrieval-sub-chunking.md)).
-- **Natural Language Document Editing** — Describe edits in plain English; the LLM rewrites the document or applies structured JSON operations to Excel sheets.
+- **Multi-Turn Document Chat**: Semantic Q&A over overlapping ~100-word passages, retrieved by embedding similarity (`all-MiniLM-L6-v2`, local, no API) with numpy cosine scoring and no vector database. Citations still resolve to the original page or sheet. Falls back to keyword overlap when the model is unavailable. Measured **33/33 retrieved, 32/33 with the required sources leading the ranking** on the eval set ([details](docs/retrieval-sub-chunking.md)).
+- **Natural Language Document Editing**: Describe edits in plain English; the LLM rewrites the document or applies structured JSON operations to Excel sheets.
 - **Cross-Document Chat**: Ask one question of everything in history, with citations that name the document as well as the page. Retrieval keys on `(document, page)`, so two files with a page 3 stay distinct. Capped at 25 documents, and the cap is about answer quality rather than resources. Cross-corpus retrieval is measurably harder than single-document (mean rank 2.15 vs 1.18), and the limits, including a case that answers from the wrong document with a correct citation, are in [docs/multi-document-chat.md](docs/multi-document-chat.md).
-- **Retrieval limits are measured, not assumed** — the one case that still ranks its answer 4th was traced to *competition* (a page about the subject outranking the page stating the fact), not to mixed-topic dilution. A purpose-built fixture refuted the dilution reading: heterogeneity correlates with rank at −0.084 and both its losses were on the least-mixed page. Re-chunking cannot address it; details and a re-runnable probe in [docs/dilution-probe.md](docs/dilution-probe.md).
-- **Says when it cannot answer** — Asked something the loaded documents do not cover, chat declines rather than improvising: 39/39 across three runs on a set of questions with no answer in the corpus. The prompt also forbids computing a figure from unrelated numbers or substituting a similar fact from a different document, which cut fabrication on the hardest case from 5/5 to roughly 1 in 12. What is still not guaranteed is documented in [docs/multi-document-chat.md](docs/multi-document-chat.md).
-- **Form Filling** — Paste answers to extracted questions; DocAgent compiles the completed form as a downloadable PDF.
-- **Web UI** — Streamlit-based UI with real-time pipeline progress, tabbed results, light/dark mode, and one-click PDF/Markdown/JSON/CSV export.
+- **Retrieval limits are measured, not assumed**: the one case that still ranks its answer 4th was traced to *competition* (a page about the subject outranking the page stating the fact), not to mixed-topic dilution. A purpose-built fixture refuted the dilution reading: heterogeneity correlates with rank at −0.084 and both its losses were on the least-mixed page. Re-chunking cannot address it; details and a re-runnable probe in [docs/dilution-probe.md](docs/dilution-probe.md).
+- **Says when it cannot answer**: Asked something the loaded documents do not cover, chat declines rather than improvising: 39/39 across three runs on a set of questions with no answer in the corpus. The prompt also forbids computing a figure from unrelated numbers or substituting a similar fact from a different document, which cut fabrication on the hardest case from 5/5 to roughly 1 in 12. What is still not guaranteed is documented in [docs/multi-document-chat.md](docs/multi-document-chat.md).
+- **Form Filling**: Paste answers to extracted questions; DocAgent compiles the completed form as a downloadable PDF.
+- **Web UI**: Streamlit-based UI with real-time pipeline progress, tabbed results, light/dark mode, and one-click PDF/Markdown/JSON/CSV export.
 
 ---
 
@@ -107,7 +107,7 @@ does *not* give you ffmpeg.
 | **tesseract** | OCR fallback for scanned PDFs | Scanned or photographed PDFs with no text layer produce an empty document. PDFs with a text layer are unaffected, since pdfplumber and PyMuPDF handle those first. |
 
 ```bash
-# Windows (winget) — ffmpeg ships ffprobe alongside it
+# Windows (winget); ffmpeg ships ffprobe alongside it
 winget install --id Gyan.FFmpeg -e
 winget install --id UB-Mannheim.TesseractOCR -e
 
@@ -128,7 +128,7 @@ ffmpeg -version && ffprobe -version && tesseract --version
 
 ### 4. Verify the install end to end
 
-This runs the real pipeline against committed fixtures and the live Groq API —
+This runs the real pipeline against committed fixtures and the live Groq API:
 a text-layer PDF, a scanned image-only PDF (which forces the Tesseract OCR
 tier), an Excel workbook, an audio file, a YouTube video, and a two-turn RAG
 exchange:
@@ -144,7 +144,7 @@ stage with `python tests/e2e/e2e.py pdf` (or `scanned`, `excel`, `audio`,
 | exit | meaning |
 |---|---|
 | `0` | every stage passed |
-| `1` | a stage failed — something is wrong in the code or the install |
+| `1` | a stage failed: something is wrong in the code or the install |
 | `2` | bad arguments |
 | `3` | **a stage was blocked externally and did not run.** Nothing failed, but the suite is incomplete |
 
@@ -152,8 +152,8 @@ The `scanned` stage is the one that proves Tesseract is wired up correctly: it
 asserts the OCR engine actually ran, so it fails loudly rather than silently
 falling back if `tesseract` is missing from PATH.
 
-**Exit code 3 is almost always the YouTube stage being rate-limited** — see
-[YouTube downloads and bot checks](#youtube-downloads-and-bot-checks). It is
+**Exit code 3 is almost always the YouTube stage being rate-limited** (see
+[YouTube downloads and bot checks](#youtube-downloads-and-bot-checks)). It is
 deliberately neither a pass nor a failure: the stage verified nothing, so
 calling it green would be a lie, and calling it red would train you to ignore
 red.
@@ -194,7 +194,7 @@ Hosted runs differ from local in three ways, all behind `is_hosted()`: history
 is scoped per browser session rather than shared, uploads are capped at 10 MB,
 and OCR is capped at 25 pages. Local development is unchanged.
 
-The deployment is open to anyone, which has consequences worth reading once —
+The deployment is open to anyone, which has consequences worth reading once:
 [docs/OPEN-DEPLOYMENT-RISKS.md](docs/OPEN-DEPLOYMENT-RISKS.md) sizes them
 against this app's own measurements.
 
@@ -207,10 +207,10 @@ decided here.
 |---|---|
 | **Model** | `all-MiniLM-L6-v2` via `sentence-transformers`, 384 dimensions |
 | **Runs** | Locally, on CPU. Groq has no embeddings endpoint, so there is nothing to call |
-| **Scoring** | numpy cosine over an L2-normalised matrix — **no vector database** |
+| **Scoring** | numpy cosine over an L2-normalised matrix, with **no vector database** |
 | **Where vectors live** | `history.db`, column `content_embeddings_b64` (base64 float32), alongside `embedding_model` |
 | **Fallback** | Keyword overlap, used whenever the model cannot be imported or loaded |
-| **Loading** | Lazy — on first use, never at import |
+| **Loading** | Lazy: on first use, never at import |
 
 **Persistence.** Vectors are computed once, when a document is saved to history,
 and stored with the model name that produced them. A document reloaded from
@@ -242,7 +242,7 @@ parameter sweep, the per-case flips and the costs.
 
 Every figure in this table is produced without an API call, so it measures the
 embedding model and the chunking, not the Groq model, and does not move when
-that changes. The LLM-dependent figures — answer and citation correctness — are
+that changes. The LLM-dependent figures (answer and citation correctness) are
 **33/33 answers, 27/27 correct prose citations with 0 wrong**, measured on
 `openai/gpt-oss-120b`.
 
@@ -270,14 +270,14 @@ and why the other options were not taken:
 Chat citations are 27/27 correct with 0 wrong. **Structured extraction carries
 no equivalent guarantee, and the failure is worse in kind:** asked to fill a
 Financial schema from a sales spreadsheet whose Revenue column has no totals
-row, the model computed the column sum — **2,379,900, a figure that appears
-nowhere in the document** — and returned it as an extracted fact.
+row, the model computed the column sum (**2,379,900, a figure that appears
+nowhere in the document**) and returned it as an extracted fact.
 
 The prompt already forbids this: it says to extract only what is explicitly
 stated. Measured, that instruction is not reliably followed. Two documents
 differing by **one line** produced 0/20 and 20/20 fabrication rates
 (non-overlapping 95% intervals), and an A/B showed **both** perturbations in
-that line independently cause it — removing a 60-character separator, or adding
+that line independently cause it: removing a 60-character separator, or adding
 two characters to a sheet name. Only the exact original refuses. So the refusal
 is an accident of one input, not a safeguard, and no untested document can be
 assumed safe.
@@ -285,8 +285,8 @@ assumed safe.
 **What is done about it.** A number presented as extracted is checked against
 the source text and **dropped if it is not there**, with a warning naming the
 figure. Prose can be paraphrased legitimately; a figure cannot. Across 45 fields
-from 8 documents the check flagged 2 and both were genuine fabrications — the
-column sum, and an invented year — with **zero false positives**, which is why
+from 8 documents the check flagged 2 and both were genuine fabrications (the
+column sum, and an invented year), with **zero false positives**, which is why
 it drops rather than merely flags. Disable with `DOCAGENT_EXTRACTION_VERIFY=false`.
 
 **Patient identifiers are withheld after extraction, not just requested.** The
@@ -304,7 +304,7 @@ nothing checks that they did. Treat extracted fields as a lead to verify, not as
 a citation.
 Full method in [tests/e2e/extraction_eval/RESULTS.md](tests/e2e/extraction_eval/RESULTS.md).
 
-Sub-chunking improves **ranking, not recall** — page-level chunking already put
+Sub-chunking improves **ranking, not recall**: page-level chunking already put
 the answer in the context on every case. Three cases moved from rank 2 to rank 1
 and none regressed. It also fixes a silent truncation bug: the embedding model
 cuts input at 256 tokens, and 5 of the 8 pages in the dense fixture exceeded
@@ -314,7 +314,7 @@ that, so whole-page embedding was ranking them from a lossy copy.
 
 The table below is the earlier **embeddings-versus-keyword** experiment, on the
 18-case set as it stood at the time. It is kept because it answers a different
-question — whether embeddings were worth adopting at all — and because the
+question (whether embeddings were worth adopting at all) and because the
 tokenizer finding in it still matters. Full method and per-case results in
 [`tests/e2e/rag_eval/RESULTS.md`](tests/e2e/rag_eval/RESULTS.md).
 
@@ -351,16 +351,16 @@ python tests/e2e/rag_eval/run_eval.py            # embeddings
 python tests/e2e/rag_eval/run_eval.py --keyword  # the fallback, scored alone
 ```
 
-### Groq rate limits — read this before you debug a stalled run
+### Groq rate limits: read this before you debug a stalled run
 
 Groq enforces **four** separate limits. Two are reported in response headers,
 two are not, and **the one that will actually stop this pipeline is invisible**.
 
 | Limit | Meaning | Free-tier value | Visible in headers? |
 |---|---|---|---|
-| **RPM** | requests per minute | — | no |
-| **RPD** | requests per **day** | 1,000 | yes — `x-ratelimit-*-requests` |
-| **TPM** | tokens per **minute** | 8,000 on `openai/gpt-oss-120b` | yes — `x-ratelimit-*-tokens` |
+| **RPM** | requests per minute | not recorded | no |
+| **RPD** | requests per **day** | 1,000 | yes, `x-ratelimit-*-requests` |
+| **TPM** | tokens per **minute** | 8,000 on `openai/gpt-oss-120b` | yes, `x-ratelimit-*-tokens` |
 | **TPD** | tokens per **day** | **100,000** (measured on `llama-3.3-70b-versatile`; check the Groq console for the current model) | **no** |
 
 **The header names are asymmetric. Do not assume they pair up:**
@@ -391,9 +391,9 @@ Rate limit reached for model `llama-3.3-70b-versatile` in organization
 Limit 100000, Used 99682, Requested 2267. Please try again in 28m3.936s.
 ```
 
-**Limits are enforced per API key, not pooled across an organisation** — verified
-by observing two keys refused in the same run at different consumption levels
-(99,654/100,000 and 98,412/100,000). Configuring several keys in `GROQ_API_KEYS`
+**Limits are enforced per API key, not pooled across an organisation.** This was
+verified by observing two keys refused in the same run at different consumption
+levels (99,654/100,000 and 98,412/100,000). Configuring several keys in `GROQ_API_KEYS`
 therefore multiplies your daily budget, and `LLMClient` rotates automatically.
 
 How the client responds:
@@ -404,7 +404,7 @@ How the client responds:
   itself; it is not the permanent retirement applied to a 401.
 - TPD figures scraped from a refusal are cached per key and reported as
   **derived from the last refusal, not live**. A key that has never been refused
-  reports `unknown` rather than a guess — no request is ever sent purely to
+  reports `unknown` rather than a guess; no request is ever sent purely to
   discover a limit.
 
 To see per-key headroom:
@@ -425,7 +425,7 @@ keys, which are combined from both. `.env.example` annotates the common ones.
 
 | Variable | Purpose | Default |
 |---|---|---|
-| `GROQ_API_KEYS` / `GROQ_API_KEY` | Groq API key(s), comma-separated | — |
+| `GROQ_API_KEYS` / `GROQ_API_KEY` | Groq API key(s), comma-separated | none |
 | `DOCAGENT_MAX_FILE_MB` | Max upload size in MB | 50 |
 | `DOCAGENT_LOG_LEVEL` | Logging verbosity | INFO |
 | `DOCAGENT_LOG_FILE` | Log file path | logs/docagent.log |
@@ -465,7 +465,7 @@ Sign in to confirm you're not a bot. This helps protect our community.
 ```
 
 When that happens the analysis stops and the app reports it. There is nothing
-to fix in DocAgent, and nothing about the video or the URL is wrong — the same
+to fix in DocAgent, and nothing about the video or the URL is wrong: the same
 link usually works minutes later, and works immediately from a different
 network. It was observed on a home connection moments after the same video
 downloaded successfully.
@@ -487,15 +487,15 @@ users are challenged far more often than residential ones:
 | Running hosted | Expect this regularly. The file-upload paths (PDF, Excel, CSV, audio) are unaffected |
 | Running the e2e suite | The `youtube` stage reports `BLOCKED` and the run exits **3**, distinct from both pass and fail |
 
-The message names which of these it is — a bot check, an unavailable video, a
-missing ffmpeg, or an unrecognised error — rather than reporting every download
+The message names which of these it is (a bot check, an unavailable video, a
+missing ffmpeg, or an unrecognised error) rather than reporting every download
 problem as the same sentence.
 
 ---
 
 ## Pipeline Overview
 
-Every input — regardless of type — flows through the same pipeline. Steps 3.5, 4, 5 and 5.5 are gated by `PipelinePlanner`:
+Every input, regardless of type, flows through the same pipeline. Steps 3.5, 4, 5 and 5.5 are gated by `PipelinePlanner`:
 
 ```
 Input (file / YouTube URL)
@@ -533,10 +533,10 @@ Input (file / YouTube URL)
 
 DocAgent is built on a strict **Agent-Skill separation**:
 
-- **Skills** (`skills/`) — Stateless, atomic units. Each inherits `BaseSkill` and implements `execute(SkillInput) → SkillOutput`. Skills never call other skills.
-- **Agents** (`agents/`) — Orchestrators that sequence skills. `DocumentAgent` runs the pipeline above and routes by file type; `PipelinePlanner` decides which gated steps run.
-- **SkillRegistry** (`core/skill_registry.py`) — Singleton that auto-discovers all `BaseSkill` subclasses at import time. Adding a new skill requires zero changes to any other file.
-- **Typed Data Models** (`core/models.py`) — `SkillInput`, `SkillOutput`, `ParsedDocument`, `ClassificationResult` define strict contracts between every component.
+- **Skills** (`skills/`): Stateless, atomic units. Each inherits `BaseSkill` and implements `execute(SkillInput) → SkillOutput`. Skills never call other skills.
+- **Agents** (`agents/`): Orchestrators that sequence skills. `DocumentAgent` runs the pipeline above and routes by file type; `PipelinePlanner` decides which gated steps run.
+- **SkillRegistry** (`core/skill_registry.py`): Singleton that auto-discovers all `BaseSkill` subclasses at import time. Adding a new skill requires zero changes to any other file.
+- **Typed Data Models** (`core/models.py`): `SkillInput`, `SkillOutput`, `ParsedDocument`, `ClassificationResult` define strict contracts between every component.
 
 ### Directory Structure
 
@@ -610,14 +610,14 @@ pip install -e .
 ```
 
 There is no `docagent` console command. The app is started with
-`streamlit run ui/app.py` — see [Run the app](#5-run-the-app).
+`streamlit run ui/app.py` (see [Run the app](#5-run-the-app)).
 
 ### Adding a New Skill
 
 1. Create `skills/my_skill.py` inheriting `BaseSkill`
 2. Set `name`, `description`, `required_inputs`
 3. Implement `execute(inputs: SkillInput) → SkillOutput`
-4. That's it — `SkillRegistry` discovers it automatically at startup
+4. That's it: `SkillRegistry` discovers it automatically at startup
 
 ```python
 from skills.base_skill import BaseSkill
