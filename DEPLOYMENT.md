@@ -438,7 +438,7 @@ number.
 
 ```bash
 # Everything else, locally.
-python -m pytest tests/ -q          # about 600 tests, roughly five minutes
+python -m pytest tests/ -q          # roughly five minutes
 python tests/e2e/e2e.py all         # 8 stages, needs a Groq key
 ```
 

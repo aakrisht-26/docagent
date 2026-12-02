@@ -1739,7 +1739,7 @@ _resumeText = remaining;
 3. **Fixture helpers** — `_make_parsed_doc(text, file_type, n_pages)` creates a `ParsedDocument` from plain text. All skills that need a `ParsedDocument` use this helper.
 4. **Skill isolation** — Each skill is instantiated with `config={}` and tested independently. A failing classifier test tells you the classifier is broken, not the pipeline.
 
-> **Corrected.** These principles describe the unit tests only, and the speed claim no longer holds: the unit suite is about 600 tests and takes roughly five minutes, not 30 seconds. Real files and real API calls are exercised on purpose outside it, by `python tests/e2e/e2e.py all` and by the evals, because defects such as the 80-token classification budget passed every mocked test.
+> **Corrected.** These principles describe the unit tests only, and the speed claim no longer holds: the unit suite takes roughly five minutes, not 30 seconds. Real files and real API calls are exercised on purpose outside it, by `python tests/e2e/e2e.py all` and by the evals, because defects such as the 80-token classification budget passed every mocked test.
 
 ### Key Test Fixtures
 
