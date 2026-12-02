@@ -54,7 +54,7 @@ last wins, and pip does not warn about it.
 
 ```
 import cv2 → 4.10.0
-             C:\Users\Aakrisht\anaconda3\Lib\site-packages\cv2\__init__.py
+             <python>\Lib\site-packages\cv2\__init__.py
 ```
 
 `requirements.txt` pins `opencv-python-headless==4.8.1.78`. **That is not what
