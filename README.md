@@ -583,7 +583,10 @@ pytest tests/ -v
 # Run a specific test class
 pytest tests/test_skills.py::TestDocumentClassifierSkill -v
 
-# Editable install of the library packages (agents, core, skills, utils)
+# Editable install of the library packages (agents, core, skills, utils).
+# On Linux, also pass --extra-index-url https://download.pytorch.org/whl/cpu:
+# requirements.txt pins torch==2.7.1+cpu on Linux, a build published on that
+# index and not on PyPI.
 pip install -e .
 ```
 
