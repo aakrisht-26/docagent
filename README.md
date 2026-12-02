@@ -2,6 +2,9 @@
 
 DocAgent is a high-performance, modular AI agent for intelligent document understanding. It goes beyond simple text extraction by using an **Agent-Skill architecture** to classify, summarise, and extract actionable data from PDFs, Excel files, CSVs, audio files, and YouTube videos — all powered by **Groq Cloud** for near-instant responses.
 
+**Live demo:** [llm-docagent.streamlit.app](https://llm-docagent.streamlit.app). It
+runs on Streamlit Community Cloud and may take a minute to wake.
+
 ![Powered By Groq](https://img.shields.io/badge/Powered%20By-Groq%20Cloud-f59e0b)
 ![Python 3.10+](https://img.shields.io/badge/Python-3.10+-06B6D4)
 ![License](https://img.shields.io/badge/License-MIT-green)
