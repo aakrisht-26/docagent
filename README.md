@@ -52,6 +52,163 @@ More, including before-and-after comparisons of every surface in both themes:
 
 ---
 
+## Measured results and limits
+
+### Document chat retrieval
+
+The Chat tab answers questions over one document. Which chunks reach the model is
+decided here.
+
+| | |
+|---|---|
+| **Model** | `all-MiniLM-L6-v2` via `sentence-transformers`, 384 dimensions |
+| **Runs** | Locally, on CPU. Groq has no embeddings endpoint, so there is nothing to call |
+| **Scoring** | numpy cosine over an L2-normalised matrix, with **no vector database** |
+| **Where vectors live** | `history.db`, column `content_embeddings_b64` (base64 float32), alongside `embedding_model` |
+| **Fallback** | Keyword overlap, used whenever the model cannot be imported or loaded |
+| **Loading** | Lazy: on first use, never at import |
+
+**Persistence.** Vectors are computed once, when a document is saved to history,
+and stored with the model name that produced them. A document reloaded from
+history is queryable without re-embedding. Vectors written by a *different*
+model are ignored rather than compared, since they are not comparable.
+
+**Fallback.** If `sentence-transformers` is missing or the weights cannot be
+downloaded, chat keeps working on keyword overlap. Every query logs which path
+served it:
+
+```
+Chunk retrieval via embedding: selected [17, 18, 15] from 20 chunk(s) (top score 0.510)
+Chunk retrieval via keyword_overlap: selected [9, 13, 18] from 20 chunk(s) (top score 3.000)
+```
+
+#### Measured retrieval accuracy
+
+**Current numbers, 33 meaningful cases.** Retrieval ranks over overlapping
+~100-word passages rather than whole pages; see
+[`docs/retrieval-sub-chunking.md`](docs/retrieval-sub-chunking.md) for the
+parameter sweep, the per-case flips and the costs.
+
+| Method | chunking | retrieved | worst-rank #1 *(ceiling 28/33)* | mean worst rank |
+|---|---|---|---|---|
+| **Embeddings (current)** | **passages** | **33/33** | **28/33** | **1.18** |
+| Embeddings | whole pages | 33/33 | 25/33 | 1.27 |
+| Keyword fallback | passages | 27/33 | 17/33 | 3.09 |
+| Keyword fallback | whole pages | 29/33 | 16/33 | 3.06 |
+
+Every figure in this table is produced without an API call, so it measures the
+embedding model and the chunking, not the Groq model, and does not move when
+that changes. The LLM-dependent figures (answer and citation correctness) are
+**33/33 answers, 27/27 correct prose citations with 0 wrong**, measured on
+`openai/gpt-oss-120b`.
+
+Sub-chunking improves **ranking, not recall**: page-level chunking already put
+the answer in the context on every case. Three cases moved from rank 2 to rank 1
+and none regressed. It also fixes a silent truncation bug: the embedding model
+cuts input at 256 tokens, and 5 of the 8 pages in the dense fixture exceeded
+that, so whole-page embedding was ranking them from a lossy copy.
+
+#### The earlier embeddings-versus-keyword experiment
+
+The table below is the earlier **embeddings-versus-keyword** experiment, on the
+18-case set as it stood at the time. It is kept because it answers a different
+question (whether embeddings were worth adopting at all) and because the
+tokenizer finding in it still matters. Full method and per-case results in
+[`tests/e2e/rag_eval/RESULTS.md`](tests/e2e/rag_eval/RESULTS.md).
+
+| Method | ranked | PDF | Workbook |
+|---|---|---|---|
+| Keyword overlap, as originally shipped | 10/18 | 9/12 | 1/6 |
+| Keyword overlap, tokenizer bug fixed | 13/18 | 9/12 | 4/6 |
+| **Embeddings (current)** | **18/18** | **12/12** | **6/6** |
+
+| Category | keyword (orig) | tokenizer-fixed | embeddings |
+|---|---|---|---|
+| `direct` | 4/4 | 4/4 | 4/4 |
+| `vocab_overlap` | 4/6 | 6/6 | 6/6 |
+| `cross_boundary` | 2/3 | 3/3 | 3/3 |
+| `synonym` | 0/4 | 0/4 | **4/4** |
+| `adversarial_sibling` | 0/1 | 0/1 | **1/1** |
+
+**Not all of that gain belongs to embeddings.** Three of the eight improvements
+over the original baseline were a tokenizer bug, not the retrieval method:
+`_tokenize` matched `[a-z]{3,}` and so never saw `Q1` or `Q3`, which made every
+quarterly sheet in a workbook score identically. Fixing that regex alone takes
+keyword overlap from **10/18 to 13/18**, and it has been fixed independently
+because the fallback path deserves to work.
+
+The genuine embedding win is the **five cases no regex reaches**: the four
+`synonym` questions, which share no content word with the chunk that answers
+them, and the adversarial sibling case, which asks about "the second quarter"
+without ever writing `Q2`.
+
+Run either path yourself:
+
+```bash
+python tests/e2e/rag_eval/run_eval.py            # embeddings
+python tests/e2e/rag_eval/run_eval.py --keyword  # the fallback, scored alone
+```
+
+### Summaries can state figures the document does not
+
+Chat citations are 27/27 correct. **Summaries carry no equivalent guarantee.**
+Measured on 85 recorded summaries, 42 (49%) state at least one false figure
+about their document:
+
+- a year it never gives: 21 of 45 summaries of undated documents, 0 of 40 dated
+- wrong arithmetic: 27 of 85
+- a number with no basis: 8 of 85
+
+Totals the model computes are usually right (19 summaries with a right one, 8
+with a wrong one), but they read as if the document stated them.
+
+**Invented years are flagged.** A summary that gives a year appearing nowhere in
+the document carries a warning naming it. Nothing else is checked, so the
+absence of a warning does not mean a figure was verified. Method, every verdict,
+and why the other options were not taken:
+[tests/e2e/summary_eval/RESULTS.md](tests/e2e/summary_eval/RESULTS.md).
+
+### Structured extraction can invent a figure, and that is a real limitation
+
+Chat citations are 27/27 correct with 0 wrong. **Structured extraction carries
+no equivalent guarantee, and the failure is worse in kind:** asked to fill a
+Financial schema from a sales spreadsheet whose Revenue column has no totals
+row, the model computed the column sum (**2,379,900, a figure that appears
+nowhere in the document**) and returned it as an extracted fact.
+
+The prompt already forbids this: it says to extract only what is explicitly
+stated. Measured, that instruction is not reliably followed. Two documents
+differing by **one line** produced 0/20 and 20/20 fabrication rates
+(non-overlapping 95% intervals), and an A/B showed **both** perturbations in
+that line independently cause it: removing a 60-character separator, or adding
+two characters to a sheet name. Only the exact original refuses. So the refusal
+is an accident of one input, not a safeguard, and no untested document can be
+assumed safe.
+
+**What is done about it.** A number presented as extracted is checked against
+the source text and **dropped if it is not there**, with a warning naming the
+figure. Prose can be paraphrased legitimately; a figure cannot. Across 45 fields
+from 8 documents the check flagged 2 and both were genuine fabrications (the
+column sum, and an invented year), with **zero false positives**, which is why
+it drops rather than merely flags. Disable with `DOCAGENT_EXTRACTION_VERIFY=false`.
+
+**Patient identifiers are withheld after extraction, not just requested.** The
+Healthcare schema tells the model its `patient_id` field is withheld, and that
+measured no leak in 100 draws on the two eval documents, but a sheet with the
+column headed `Patient ID` instead of `MRN` put all three MRNs into another field
+in 1 of 16 draws. So any identifier the document labels, in a line or as a
+column, is removed from every extracted field however it is punctuated, and the
+warning names the fields without repeating the identifier.
+
+**What remains.** The figure check is numbers only: a fabricated *name*, date
+range or claim carrying no digits would pass it. An identifier the document does
+not label is not caught. Medications are told to leave out stopped drugs, and
+nothing checks that they did. Treat extracted fields as a lead to verify, not as
+a citation.
+Full method in [tests/e2e/extraction_eval/RESULTS.md](tests/e2e/extraction_eval/RESULTS.md).
+
+---
+
 ## Getting Started
 
 Follow these five steps in order on a fresh clone. Step 3 is the one people skip,
@@ -198,158 +355,9 @@ The deployment is open to anyone, which has consequences worth reading once:
 [docs/OPEN-DEPLOYMENT-RISKS.md](docs/OPEN-DEPLOYMENT-RISKS.md) sizes them
 against this app's own measurements.
 
-### Document chat retrieval
-
-The Chat tab answers questions over one document. Which chunks reach the model is
-decided here.
-
-| | |
-|---|---|
-| **Model** | `all-MiniLM-L6-v2` via `sentence-transformers`, 384 dimensions |
-| **Runs** | Locally, on CPU. Groq has no embeddings endpoint, so there is nothing to call |
-| **Scoring** | numpy cosine over an L2-normalised matrix, with **no vector database** |
-| **Where vectors live** | `history.db`, column `content_embeddings_b64` (base64 float32), alongside `embedding_model` |
-| **Fallback** | Keyword overlap, used whenever the model cannot be imported or loaded |
-| **Loading** | Lazy: on first use, never at import |
-
-**Persistence.** Vectors are computed once, when a document is saved to history,
-and stored with the model name that produced them. A document reloaded from
-history is queryable without re-embedding. Vectors written by a *different*
-model are ignored rather than compared, since they are not comparable.
-
-**Fallback.** If `sentence-transformers` is missing or the weights cannot be
-downloaded, chat keeps working on keyword overlap. Every query logs which path
-served it:
-
-```
-Chunk retrieval via embedding: selected [17, 18, 15] from 20 chunk(s) (top score 0.510)
-Chunk retrieval via keyword_overlap: selected [9, 13, 18] from 20 chunk(s) (top score 3.000)
-```
-
-#### Measured retrieval accuracy
-
-**Current numbers, 33 meaningful cases.** Retrieval ranks over overlapping
-~100-word passages rather than whole pages; see
-[`docs/retrieval-sub-chunking.md`](docs/retrieval-sub-chunking.md) for the
-parameter sweep, the per-case flips and the costs.
-
-| Method | chunking | retrieved | worst-rank #1 *(ceiling 28/33)* | mean worst rank |
-|---|---|---|---|---|
-| **Embeddings (current)** | **passages** | **33/33** | **28/33** | **1.18** |
-| Embeddings | whole pages | 33/33 | 25/33 | 1.27 |
-| Keyword fallback | passages | 27/33 | 17/33 | 3.09 |
-| Keyword fallback | whole pages | 29/33 | 16/33 | 3.06 |
-
-Every figure in this table is produced without an API call, so it measures the
-embedding model and the chunking, not the Groq model, and does not move when
-that changes. The LLM-dependent figures (answer and citation correctness) are
-**33/33 answers, 27/27 correct prose citations with 0 wrong**, measured on
-`openai/gpt-oss-120b`.
-
-### Summaries can state figures the document does not
-
-Chat citations are 27/27 correct. **Summaries carry no equivalent guarantee.**
-Measured on 85 recorded summaries, 42 (49%) state at least one false figure
-about their document:
-
-- a year it never gives: 21 of 45 summaries of undated documents, 0 of 40 dated
-- wrong arithmetic: 27 of 85
-- a number with no basis: 8 of 85
-
-Totals the model computes are usually right (19 summaries with a right one, 8
-with a wrong one), but they read as if the document stated them.
-
-**Invented years are flagged.** A summary that gives a year appearing nowhere in
-the document carries a warning naming it. Nothing else is checked, so the
-absence of a warning does not mean a figure was verified. Method, every verdict,
-and why the other options were not taken:
-[tests/e2e/summary_eval/RESULTS.md](tests/e2e/summary_eval/RESULTS.md).
-
-### Structured extraction can invent a figure, and that is a real limitation
-
-Chat citations are 27/27 correct with 0 wrong. **Structured extraction carries
-no equivalent guarantee, and the failure is worse in kind:** asked to fill a
-Financial schema from a sales spreadsheet whose Revenue column has no totals
-row, the model computed the column sum (**2,379,900, a figure that appears
-nowhere in the document**) and returned it as an extracted fact.
-
-The prompt already forbids this: it says to extract only what is explicitly
-stated. Measured, that instruction is not reliably followed. Two documents
-differing by **one line** produced 0/20 and 20/20 fabrication rates
-(non-overlapping 95% intervals), and an A/B showed **both** perturbations in
-that line independently cause it: removing a 60-character separator, or adding
-two characters to a sheet name. Only the exact original refuses. So the refusal
-is an accident of one input, not a safeguard, and no untested document can be
-assumed safe.
-
-**What is done about it.** A number presented as extracted is checked against
-the source text and **dropped if it is not there**, with a warning naming the
-figure. Prose can be paraphrased legitimately; a figure cannot. Across 45 fields
-from 8 documents the check flagged 2 and both were genuine fabrications (the
-column sum, and an invented year), with **zero false positives**, which is why
-it drops rather than merely flags. Disable with `DOCAGENT_EXTRACTION_VERIFY=false`.
-
-**Patient identifiers are withheld after extraction, not just requested.** The
-Healthcare schema tells the model its `patient_id` field is withheld, and that
-measured no leak in 100 draws on the two eval documents, but a sheet with the
-column headed `Patient ID` instead of `MRN` put all three MRNs into another field
-in 1 of 16 draws. So any identifier the document labels, in a line or as a
-column, is removed from every extracted field however it is punctuated, and the
-warning names the fields without repeating the identifier.
-
-**What remains.** The figure check is numbers only: a fabricated *name*, date
-range or claim carrying no digits would pass it. An identifier the document does
-not label is not caught. Medications are told to leave out stopped drugs, and
-nothing checks that they did. Treat extracted fields as a lead to verify, not as
-a citation.
-Full method in [tests/e2e/extraction_eval/RESULTS.md](tests/e2e/extraction_eval/RESULTS.md).
-
-Sub-chunking improves **ranking, not recall**: page-level chunking already put
-the answer in the context on every case. Three cases moved from rank 2 to rank 1
-and none regressed. It also fixes a silent truncation bug: the embedding model
-cuts input at 256 tokens, and 5 of the 8 pages in the dense fixture exceeded
-that, so whole-page embedding was ranking them from a lossy copy.
-
 ---
 
-The table below is the earlier **embeddings-versus-keyword** experiment, on the
-18-case set as it stood at the time. It is kept because it answers a different
-question (whether embeddings were worth adopting at all) and because the
-tokenizer finding in it still matters. Full method and per-case results in
-[`tests/e2e/rag_eval/RESULTS.md`](tests/e2e/rag_eval/RESULTS.md).
-
-| Method | ranked | PDF | Workbook |
-|---|---|---|---|
-| Keyword overlap, as originally shipped | 10/18 | 9/12 | 1/6 |
-| Keyword overlap, tokenizer bug fixed | 13/18 | 9/12 | 4/6 |
-| **Embeddings (current)** | **18/18** | **12/12** | **6/6** |
-
-| Category | keyword (orig) | tokenizer-fixed | embeddings |
-|---|---|---|---|
-| `direct` | 4/4 | 4/4 | 4/4 |
-| `vocab_overlap` | 4/6 | 6/6 | 6/6 |
-| `cross_boundary` | 2/3 | 3/3 | 3/3 |
-| `synonym` | 0/4 | 0/4 | **4/4** |
-| `adversarial_sibling` | 0/1 | 0/1 | **1/1** |
-
-**Not all of that gain belongs to embeddings.** Three of the eight improvements
-over the original baseline were a tokenizer bug, not the retrieval method:
-`_tokenize` matched `[a-z]{3,}` and so never saw `Q1` or `Q3`, which made every
-quarterly sheet in a workbook score identically. Fixing that regex alone takes
-keyword overlap from **10/18 to 13/18**, and it has been fixed independently
-because the fallback path deserves to work.
-
-The genuine embedding win is the **five cases no regex reaches**: the four
-`synonym` questions, which share no content word with the chunk that answers
-them, and the adversarial sibling case, which asks about "the second quarter"
-without ever writing `Q2`.
-
-Run either path yourself:
-
-```bash
-python tests/e2e/rag_eval/run_eval.py            # embeddings
-python tests/e2e/rag_eval/run_eval.py --keyword  # the fallback, scored alone
-```
+## Configuration
 
 ### Groq rate limits: read this before you debug a stalled run
 
