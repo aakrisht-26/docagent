@@ -6,12 +6,12 @@ This guide explains every component of DocAgent from first principles — not ju
 
 ## Table of Contents
 
-1. [Big Picture — What DocAgent Does](#1-big-picture)
-2. [Technology Stack — Library Decision Log](#2-technology-stack)
-3. [Architecture Pattern — Agent-Skill Separation](#3-architecture-pattern)
-4. [Data Models — The Typed Contract](#4-data-models)
-5. [The Pipeline — Step by Step](#5-the-pipeline)
-6. [Skill Registry — Auto-Discovery](#6-skill-registry)
+1. [Big Picture: What DocAgent Does](#1-big-picture)
+2. [Technology Stack: Library Decision Log](#2-technology-stack--library-decision-log)
+3. [Architecture Pattern: Agent-Skill Separation](#3-architecture-pattern--agent-skill-separation)
+4. [Data Models: The Typed Contract](#4-data-models--the-typed-contract)
+5. [The Pipeline: Step by Step](#5-the-pipeline--step-by-step)
+6. [Skill Registry: Auto-Discovery](#6-skill-registry--auto-discovery)
 7. [Skills Deep Dive](#7-skills-deep-dive)
    - 7.1 BaseSkill
    - 7.2 PDFReaderSkill
@@ -25,20 +25,20 @@ This guide explains every component of DocAgent from first principles — not ju
    - 7.10 DocumentChatSkill
    - 7.11 DocumentEditorSkill
    - 7.12 FormFillingSkill
-8. [LLM Client — Groq Integration](#8-llm-client)
+8. [LLM Client: Groq Integration](#8-llm-client--groq-integration)
 9. [Configuration System](#9-configuration-system)
-10. [File Handling & Validation](#10-file-handling)
-11. [Logging Architecture](#11-logging)
-12. [UI Layer — Streamlit](#12-ui-layer)
+10. [File Handling & Validation](#10-file-handling--validation)
+11. [Logging Architecture](#11-logging-architecture)
+12. [UI Layer: Streamlit](#12-ui-layer--streamlit)
     - 12.1 Why Streamlit
     - 12.2 Session State Architecture
     - 12.3 Theme System
     - 12.4 Layout & Full-Width Rendering
     - 12.5 Read-Aloud / TTS Feature
-13. [Pipeline Result — Output Contract](#13-pipeline-result)
+13. [Pipeline Result: Output Contract](#13-pipeline-result--output-contract)
 14. [Testing Strategy](#14-testing-strategy)
-15. [Common Extension Patterns](#15-extension-patterns)
-16. [Known Gotchas & Production Notes](#16-gotchas)
+15. [Common Extension Patterns](#15-common-extension-patterns)
+16. [Known Gotchas & Production Notes](#16-known-gotchas--production-notes)
 
 ---
 
