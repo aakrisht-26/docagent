@@ -13,6 +13,7 @@ are documented beside them.
 **Live demo:** [llm-docagent.streamlit.app](https://llm-docagent.streamlit.app). It
 runs on Streamlit Community Cloud and may take a minute to wake.
 
+[![Tests](https://github.com/aakrisht-26/docagent/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/aakrisht-26/docagent/actions/workflows/tests.yml)
 ![Powered By Groq](https://img.shields.io/badge/Powered%20By-Groq%20Cloud-f59e0b)
 ![Python 3.11 or 3.12](https://img.shields.io/badge/Python-3.11%20or%203.12-06B6D4)
 ![License](https://img.shields.io/badge/License-MIT-green)
