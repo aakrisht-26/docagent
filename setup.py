@@ -17,17 +17,27 @@ packaged, `main()` cannot serve anything without the Streamlit runtime — it
 would run the script in bare mode and exit.
 """
 
+import re
+
 from setuptools import setup, find_packages
 
 with open("README.md", encoding="utf-8") as f:
     long_description = f.read()
 
+# requirements.txt is a pip requirements file, so besides requirement
+# specifiers it holds comment lines and a pip option (--extra-index-url, for
+# the CPU-only torch wheel on Linux). install_requires accepts specifiers
+# only. Strip comments the way pip does (a "#" at the start of a line or after
+# whitespace, so an inline comment is handled too) and skip option lines,
+# which start with "-".
+_COMMENT = re.compile(r"(^|\s+)#.*$")
+
 with open("requirements.txt", encoding="utf-8") as f:
-    install_requires = [
-        line.strip()
-        for line in f
-        if line.strip() and not line.startswith("#")
-    ]
+    install_requires = []
+    for line in f:
+        line = _COMMENT.sub("", line).strip()
+        if line and not line.startswith("-"):
+            install_requires.append(line)
 
 setup(
     name="docagent",
