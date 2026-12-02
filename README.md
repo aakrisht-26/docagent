@@ -1,6 +1,14 @@
 # DocAgent
 
-DocAgent is a high-performance, modular AI agent for intelligent document understanding. It goes beyond simple text extraction by using an **Agent-Skill architecture** to classify, summarise, and extract actionable data from PDFs, Excel files, CSVs, audio files, and YouTube videos — all powered by **Groq Cloud** for near-instant responses.
+DocAgent is a Streamlit app that reads a PDF (scanned or not), an Excel or CSV
+file, an audio file or a YouTube video, then classifies it, summarises it, fills
+a table of key fields for financial, legal, healthcare and research documents,
+and answers questions about it with citations to the page or sheet. It is for
+anyone who needs the gist of a long document and a way to check it against the
+source. Every input runs through the same pipeline of small skills, with
+Groq-hosted models for the language and speech steps. The accuracy figures below
+come from eval sets committed in this repository, and the known failure modes
+are documented beside them.
 
 **Live demo:** [llm-docagent.streamlit.app](https://llm-docagent.streamlit.app). It
 runs on Streamlit Community Cloud and may take a minute to wake.
@@ -12,7 +20,7 @@ runs on Streamlit Community Cloud and may take a minute to wake.
 ![DocAgent analysing a document](docs/screenshots/after-dark-04-results-summary.png)
 
 A run reports itself stage by stage, then collapses to a single line when it is
-done — and the whole interface is a first-class citizen in light mode too:
+done. The interface works in light mode as well as dark:
 
 | A run in progress | Light mode |
 |---|---|
@@ -25,18 +33,18 @@ More, including before-and-after comparisons of every surface in both themes:
 
 ## Key Features
 
-- **Multi-Format Input** — Processes PDF, Excel (.xlsx and legacy .xls), CSV, audio files (MP3, WAV, M4A, FLAC, OGG, WebM), and YouTube video URLs in a single unified pipeline.
+- **Multi-Format Input**: Processes PDF, Excel (.xlsx and legacy .xls), CSV, audio files (MP3, WAV, M4A, FLAC, OGG, WebM), and YouTube video URLs in one pipeline.
 - **Audio & YouTube Transcription** — Downloads audio from any YouTube link via yt-dlp, transcribes it using Groq's Whisper-large-v3 API, then runs the full analysis pipeline on the transcript.
-- **Domain-Aware Summarisation** — Automatically detects the document domain (Technical, Financial, Legal, Educational) and adopts a specialist analyst persona for high-fidelity summaries with inline page citations.
+- **Domain-Aware Summarisation**: Automatically detects the document domain (Technical, Financial, Legal, Educational) and adopts a specialist analyst persona for summaries with inline page citations.
 - **Audience-Tuned Output** — Produces summaries at four tones (Expert, Professional, General, Student) and four lengths (Concise → Exhaustive), all configurable from the UI.
 - **Hybrid Document Classification** — Combines 19 weighted regex signals with an LLM call to classify documents as questionnaire/form or normal document, with confidence score and domain label.
 - **Structured Extraction** — Fills a domain schema (Financial, Legal, Healthcare, Research) shown as a "Key fields" table, then drops any figure the document does not contain and withholds patient identifiers. Measured limits are [below](#structured-extraction-can-invent-a-figure-and-that-is-a-real-limitation).
 - **Multi-Key API Resilience** — Round-robin rotation across multiple Groq API keys with automatic rate-limit (HTTP 429) recovery and retry logic.
 - **Adaptive OCR**: OpenCV preprocessing (Gaussian blur, adaptive thresholding, deskewing) before Tesseract, for scanned or photographed PDFs with poor lighting.
-- **High-Fidelity Table Extraction** — PaddleOCR PP-Structure V3 for domain-targeted (Technical, Financial, Research, Scientific) document table extraction as structured HTML, preventing garbled text from complex layouts. It needs a CUDA GPU and is skipped without one, which includes the hosted deployment.
+- **Table Extraction**: PaddleOCR PP-Structure V3 for domain-targeted (Technical, Financial, Research, Scientific) document table extraction as structured HTML, preventing garbled text from complex layouts. It needs a CUDA GPU and is skipped without one, which includes the hosted deployment.
 - **Multi-Turn Document Chat** — Semantic Q&A over overlapping ~100-word passages, retrieved by embedding similarity (`all-MiniLM-L6-v2`, local, no API) with numpy cosine scoring — no vector database. Citations still resolve to the original page or sheet. Falls back to keyword overlap when the model is unavailable. Measured **33/33 retrieved, 32/33 with the required sources leading the ranking** on the eval set ([details](docs/retrieval-sub-chunking.md)).
 - **Natural Language Document Editing** — Describe edits in plain English; the LLM rewrites the document or applies structured JSON operations to Excel sheets.
-- **Cross-Document Chat** — Ask one question of everything in history, with citations that name the document as well as the page. Retrieval keys on `(document, page)`, so two files with a page 3 stay distinct. Capped at 25 documents, and the cap is about answer quality rather than resources. Cross-corpus retrieval is measurably harder than single-document — mean rank 2.15 vs 1.18 — and the honest limits, including a case that answers from the wrong document with a correct citation, are in [docs/multi-document-chat.md](docs/multi-document-chat.md).
+- **Cross-Document Chat**: Ask one question of everything in history, with citations that name the document as well as the page. Retrieval keys on `(document, page)`, so two files with a page 3 stay distinct. Capped at 25 documents, and the cap is about answer quality rather than resources. Cross-corpus retrieval is measurably harder than single-document (mean rank 2.15 vs 1.18), and the limits, including a case that answers from the wrong document with a correct citation, are in [docs/multi-document-chat.md](docs/multi-document-chat.md).
 - **Retrieval limits are measured, not assumed** — the one case that still ranks its answer 4th was traced to *competition* (a page about the subject outranking the page stating the fact), not to mixed-topic dilution. A purpose-built fixture refuted the dilution reading: heterogeneity correlates with rank at −0.084 and both its losses were on the least-mixed page. Re-chunking cannot address it; details and a re-runnable probe in [docs/dilution-probe.md](docs/dilution-probe.md).
 - **Says when it cannot answer** — Asked something the loaded documents do not cover, chat declines rather than improvising: 39/39 across three runs on a set of questions with no answer in the corpus. The prompt also forbids computing a figure from unrelated numbers or substituting a similar fact from a different document, which cut fabrication on the hardest case from 5/5 to roughly 1 in 12. What is still not guaranteed is documented in [docs/multi-document-chat.md](docs/multi-document-chat.md).
 - **Form Filling** — Paste answers to extracted questions; DocAgent compiles the completed form as a downloadable PDF.
@@ -651,7 +659,3 @@ class MySkill(BaseSkill):
 ## License
 
 Distributed under the MIT License. See [LICENSE](LICENSE).
-
----
-
-*Built for Speed. Built for Accuracy. Powered by Groq.*
