@@ -431,7 +431,7 @@ keys, which are combined from both. `.env.example` annotates the common ones.
 | `DOCAGENT_LOG_FILE` | Log file path | logs/docagent.log |
 | `DOCAGENT_DEBUG` | Re-raise pipeline errors instead of catching them | false |
 | `DOCAGENT_GROQ_ENABLED` | Set false to disable all LLM calls | true |
-| `DOCAGENT_GROQ_URL` | OpenAI-compatible endpoint | https://api.groq.com/openai/v1 |
+| `DOCAGENT_GROQ_URL` | OpenAI-compatible endpoint | `https://api.groq.com/openai/v1` |
 | `DOCAGENT_GROQ_MODEL` | LLM model name | openai/gpt-oss-120b |
 | `DOCAGENT_GROQ_TIMEOUT` | Per-request timeout in seconds | 180 |
 | `DOCAGENT_HOSTED` | Set true or false to force the hosted limits (history per browser session, 10 MB uploads, 25 OCR pages) on or off | detected: on when the app runs from Community Cloud's `/mount/src` checkout |
