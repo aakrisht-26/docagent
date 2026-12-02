@@ -575,6 +575,8 @@ docagent/
 │       └── pdf_fonts.py       # Fonts for the PDF export
 ├── configs/
 │   └── default.yaml           # Default configuration
+├── assets/fonts/              # DejaVu fonts for the PDF export, with their license
+├── docs/                      # Measurement write-ups and UI screenshots
 └── tests/
     ├── test_*.py              # Unit tests, one file per concern
     └── e2e/                   # e2e.py harness, samples/, rag_eval/, extraction_eval/
@@ -630,6 +632,8 @@ class MySkill(BaseSkill):
 |---|---|
 | LLM / Chat | Groq Cloud (openai/gpt-oss-120b) |
 | Transcription | Groq Whisper (whisper-large-v3) |
+| Chat retrieval | sentence-transformers (all-MiniLM-L6-v2, run locally), cosine similarity in numpy, no vector database |
+| History | SQLite (`~/.docagent/history.db` locally, one file per browser session when hosted) |
 | YouTube Download | yt-dlp |
 | Audio Conversion | ffmpeg (system binary, or the one bundled in imageio-ffmpeg), run by yt-dlp |
 | PDF Parsing | pdfplumber, PyMuPDF |
