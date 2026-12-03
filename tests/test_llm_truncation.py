@@ -168,7 +168,8 @@ class TestRateLimitRefusalRotates(unittest.TestCase):
         cfg = load_config().to_dict()
         cfg["groq"] = dict(cfg["groq"])
         cfg["groq"]["api_key"] = ""
-        cfg["groq"]["api_keys"] = ",".join(f"gsk_stub_key_{i}" for i in range(4))
+        # Stub keys at least 20 characters long, as utils/config.py requires.
+        cfg["groq"]["api_keys"] = ",".join(f"gsk_stub_key_{i:08d}" for i in range(4))
         self.client = LLMClient.from_config(cfg)
         self.client._cache = None
 
@@ -268,7 +269,8 @@ class TestRefusalIsDistinguishableFromEmptiness(unittest.TestCase):
         cfg = load_config().to_dict()
         cfg["groq"] = dict(cfg["groq"])
         cfg["groq"]["api_key"] = ""
-        cfg["groq"]["api_keys"] = ",".join(f"gsk_stub_key_{i}" for i in range(3))
+        # Stub keys at least 20 characters long, as utils/config.py requires.
+        cfg["groq"]["api_keys"] = ",".join(f"gsk_stub_key_{i:08d}" for i in range(3))
         self.client = LLMClient.from_config(cfg)
         self.client._cache = None
 
@@ -335,7 +337,12 @@ class TestRefusalIsDistinguishableFromEmptiness(unittest.TestCase):
         registry = SkillRegistry()
         registry.discover()
         from utils.config import load_config
-        skill = registry.instantiate("summarization", config=load_config().to_dict())
+        # Stub keys, so the LLM path runs without a real key in the environment.
+        cfg = load_config().to_dict()
+        cfg["groq"] = dict(cfg["groq"])
+        cfg["groq"]["api_key"] = ""
+        cfg["groq"]["api_keys"] = ",".join(f"gsk_stub_key_{i:08d}" for i in range(3))
+        skill = registry.instantiate("summarization", config=cfg)
 
         def refusing(self, operation, what=None):
             self._last_failure = self.FAILURE_RATE_LIMIT

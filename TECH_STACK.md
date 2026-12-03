@@ -188,7 +188,7 @@ configs/default.yaml
 ## Testing
 
 - **Framework:** `pytest >= 7.4.0`, `pytest-mock >= 3.11.0`
-- **Unit suite:** `pytest tests/`, about 600 tests in roughly five minutes; synthetic fixtures and stubbed LLM replies
+- **Unit suite:** `pytest tests/`, roughly five minutes; synthetic fixtures and stubbed LLM replies
 - **End to end:** `python tests/e2e/e2e.py all`, eight stages on the real sample files against the live API
 - **Evals:** `tests/e2e/rag_eval/run_eval.py` (retrieval, no API calls) and `tests/e2e/extraction_eval/run_eval.py` (structured extraction, live API)
 

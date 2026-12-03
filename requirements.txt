@@ -109,10 +109,15 @@ sentence-transformers==5.4.0
 torch==2.7.1+cpu ; sys_platform == "linux"
 
 # LLM Integration (Groq Cloud, through the OpenAI SDK)
-openai>=1.12.0
+# Capped below 3: openai 3 replaced its httpx dependency with httpx2, and the
+# code and tests are written and tested against the 2.x line.
+openai>=1.12.0,<3
 
 # PDF Export (for download button)
 reportlab>=4.0.0
+# Reads the PDF font's coverage so emoji the font cannot draw are dropped
+# instead of printing as boxes (ui/components/pdf_fonts.py).
+fonttools>=4.40.0
 
 # Configuration
 PyYAML>=6.0.1

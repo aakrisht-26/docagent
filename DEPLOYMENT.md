@@ -438,7 +438,7 @@ number.
 
 ```bash
 # Everything else, locally.
-python -m pytest tests/ -q          # about 600 tests, roughly five minutes
+python -m pytest tests/ -q          # roughly five minutes
 python tests/e2e/e2e.py all         # 8 stages, needs a Groq key
 ```
 
@@ -470,8 +470,10 @@ in 0.01h | rate n/a (<10m uptime)
 The line is deliberately one physical line with a fixed prefix, so it survives
 `grep` and does not interleave when several visitors are active.
 
-**What to watch for.** Free-tier Groq allows **100,000 tokens per day** per key
-and a run costs ~2,000–3,000, so **one key funds roughly 30–50 analyses a day**.
+**What to watch for.** On the previous default model, `llama-3.3-70b-versatile`,
+free-tier Groq allowed **100,000 tokens per day** per key and a run cost
+~2,000–3,000 tokens. Neither figure has been measured on the current default,
+`openai/gpt-oss-120b`, so check the Groq console for its daily limit.
 If the process total approaches that, the demo is about to start silently
 degrading to extractive summaries. Nothing caps it — see
 [docs/OPEN-DEPLOYMENT-RISKS.md](docs/OPEN-DEPLOYMENT-RISKS.md) for what a cap

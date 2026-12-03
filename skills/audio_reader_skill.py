@@ -2,8 +2,8 @@
 AudioReaderSkill — transcribes audio files and YouTube videos.
 
 Engine:
-    - YouTube: yt-dlp for download → pydub for format conversion → Groq Whisper for transcription
-    - Local audio: pydub for format validation → Groq Whisper for transcription
+    - YouTube: yt-dlp download, ffmpeg conversion to MP3, then Groq Whisper
+    - Local audio: sent to Groq Whisper as is
 
 Output:
     Returns ParsedDocument with file_type="audio" and full_text=transcript

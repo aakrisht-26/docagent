@@ -8,8 +8,8 @@ commands to resolve them.
 > added deliberately. Section 4 records smaller things that are still open and
 > have *not* been acted on.
 >
-> Versions were observed on the development machine on 2026-07-29. The pipeline
-> passes all 6 e2e stages and all 101 unit tests as-is.
+> Versions were observed on the development machine on 2026-07-29, when the
+> pipeline passed every e2e stage and unit test as-is.
 
 ---
 
@@ -54,7 +54,7 @@ last wins, and pip does not warn about it.
 
 ```
 import cv2 → 4.10.0
-             C:\Users\Aakrisht\anaconda3\Lib\site-packages\cv2\__init__.py
+             <python>\Lib\site-packages\cv2\__init__.py
 ```
 
 `requirements.txt` pins `opencv-python-headless==4.8.1.78`. **That is not what
@@ -986,7 +986,7 @@ python tests/e2e/e2e.py all
 pytest tests/ -q
 ```
 
-Expect 8 `PASS` rows with exit code 0, and 379 passing unit tests. The
+Expect 8 `PASS` rows with exit code 0, and no failing unit tests. The
 eighth stage is `empty`, which asserts that a document with no content
 produces no classification verdict (see SPEC.md).
 
