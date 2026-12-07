@@ -363,7 +363,7 @@ against this app's own measurements.
 ### Groq rate limits: read this before you debug a stalled run
 
 Groq enforces **four** separate limits. Two are reported in response headers,
-two are not, and **the one that will actually stop this pipeline is invisible**.
+two are not, and **the one that stopped this pipeline on the previous default model (TPD) is invisible**.
 
 | Limit | Meaning | Free-tier value | Visible in headers? |
 |---|---|---|---|

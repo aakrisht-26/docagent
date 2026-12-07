@@ -72,7 +72,7 @@ Every library in this project was chosen for a specific reason. This section doc
 
 ### Python
 
-**Version:** `setup.py` declares 3.10+, and the deployment is pinned to 3.12 (DEPLOYMENT.md explains why). The test suite needs 3.11+, because `tests/test_run_interruption.py` imports `tomllib`.
+**Version:** `setup.py` accepts 3.11 and 3.12 (`python_requires=">=3.11,<3.13"`), and the deployment is pinned to 3.12 (DEPLOYMENT.md explains why). The test suite needs 3.11+, because `tests/test_run_interruption.py` imports `tomllib`.
 
 > **Corrected.** This used to say 3.11+ for `match` statements "used in config parsing". There are no `match` statements in the codebase.
 
@@ -1855,7 +1855,7 @@ To add a tab:
 
 ### ffmpeg Must Be a System Binary
 
-`pydub` and `yt-dlp` both call `ffmpeg` as an external process. The Python packages `ffmpeg-python` and `yt-dlp` provide Python wrappers but they do nothing without the underlying `ffmpeg` binary installed on the system.
+`yt-dlp` calls `ffmpeg` as an external process, and does nothing without an `ffmpeg` binary: the one on the system PATH, or the one bundled in `imageio-ffmpeg`.
 
 ```bash
 ffmpeg -version        # Should show version info

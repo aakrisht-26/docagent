@@ -210,12 +210,13 @@ configs/default.yaml
 | Excel | xlrd | >= 2.0.1, < 3 |
 | Excel | pandas | >= 2.0.0, < 3 |
 | Text | ftfy | >= 6.1.3 |
-| LLM | openai | >= 1.12.0 |
+| LLM | openai | >= 1.12.0, < 3 |
 | Audio | yt-dlp | >= 2026.8.19 |
 | Audio | imageio-ffmpeg | >= 0.4.9 |
 | Retrieval | sentence-transformers | == 5.4.0 |
 | Retrieval | torch | == 2.7.1+cpu, Linux only |
 | Export | reportlab | >= 4.0.0 |
+| Export | fonttools | >= 4.40.0 |
 | Config | PyYAML | >= 6.0.1 |
 | UI | streamlit | == 1.63.0 |
 | Infra | python-dotenv | >= 1.0.0 |

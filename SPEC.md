@@ -481,7 +481,7 @@ and could never have fired), and that loading the eval does not leave
 
 ### PDF Parsing Fallback Chain
 
-`PDFReaderSkill` escalates: pdfplumber → PyMuPDF → Tesseract OCR (with Gaussian equalization + adaptive thresholding for scanned docs).
+`PDFReaderSkill` escalates: pdfplumber → PyMuPDF → Tesseract OCR (with Gaussian blur, adaptive thresholding and deskewing for scanned docs).
 
 ### Summarization Strategy
 

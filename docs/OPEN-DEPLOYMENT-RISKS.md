@@ -13,12 +13,13 @@ Figures are measured on this app, not generic advice.
 
 This is the real risk. Everything else is smaller.
 
-**The numbers.** Free-tier Groq allows **100,000 tokens per day (TPD)** per key,
+**The numbers.** These were measured in July 2026 on the previous default model,
+`llama-3.3-70b-versatile`; check the Groq console for the current model's limits.
+Free-tier Groq allowed **100,000 tokens per day (TPD)** per key,
 and TPD is invisible in response headers — see the rate-limit section in the
 README. One analysis of the small sample report measured **2,225 tokens**; the
 README puts a typical run at 2,000–3,000.
 
-> **A single key funds roughly 30–50 document analyses per day.**
 
 **What a stranger can do.** Nothing clever is required. Upload a document,
 click Analyze, repeat. There is no account, no rate limit and no cost to them.
